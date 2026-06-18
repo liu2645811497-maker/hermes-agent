@@ -84,6 +84,8 @@ def _sanitize_single_tool(tool: dict) -> dict:
             top["type"] = "object"
         if "properties" not in top or not isinstance(top.get("properties"), dict):
             top["properties"] = {}
+        if not isinstance(top.get("required"), list):
+            top["required"] = []
     # Final pass: collapse nullable anyOf/oneOf unions that the recursive
     # sanitizer above leaves intact (it only handles the array-form
     # ``type: [X, "null"]``). Keep the ``nullable: true`` hint so runtime
@@ -328,7 +330,7 @@ def _sanitize_node(node: Any, path: str) -> Any:
     if out.get("type") == "object" and isinstance(out.get("required"), list):
         props = out.get("properties") or {}
         valid = [r for r in out["required"] if isinstance(r, str) and r in props]
-        if not valid:
+        if not valid and out["required"]:
             out.pop("required", None)
         elif len(valid) != len(out["required"]):
             out["required"] = valid
